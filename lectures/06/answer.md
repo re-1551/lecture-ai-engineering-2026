@@ -23,6 +23,7 @@
   - 公式仕様を実験で確かめるため、以下の 2 通りの実験を行った。本リポジトリの `.mcp.json` やユーザー設定を汚さないよう、実験は作業用の一時ディレクトリで行った。
     1. `claude mcp add --scope project --transport stdio glossary ...` および `claude mcp add --scope project --transport http aws https://knowledge-mcp.global.api.aws` を実行し、生成された `.mcp.json` と `claude mcp get` の出力を確認した。
     2. 演習で作成した `app/mcp_servers.json` をそのまま `.mcp.json` としてコピーし、`claude mcp get aws` / `claude mcp get glossary` で Claude Code がどう解釈するかを検証した。
+  - Claude Code、Antigravity、Codex の公式ドキュメントを読み、プロジェクト単位の MCP 設定ファイルと、`stdio`・Streamable HTTP の書き方を比較した。
 - 結果：
   - 演習 `app/mcp_servers.json` との比較表
 
@@ -36,6 +37,15 @@
   - 実験結果
     1. `claude mcp add --scope project` で `glossary`（`stdio`）と `aws`（`http`）を登録すると、`.mcp.json` に `"type": "stdio"` / `"type": "http"` を含む JSON が生成され、`claude mcp get glossary` / `claude mcp get aws` のいずれも `Scope: Project config (shared via .mcp.json)` として正しく認識された。対話セッションで使うには承認が必要で、`Status: ⏸ Pending approval` と表示された。
     2. `app/mcp_servers.json` をそのまま `.mcp.json` にコピーして検証したところ、`"type"` を持たない `glossary`（`"command": "uv"`）は `Type: stdio` として認識された一方、`"type"` を持たず `"url"` だけを持つ `aws` は `No MCP server named "aws"` となり認識されなかった。公式ドキュメントの「`type` を省略すると `stdio` として読まれるため、`url` 指定時は `"type": "http"` 等の補完が必要」という仕様を実機で確認できた。
+  - ハーネス別の MCP 設定。`stdio` は演習の `glossary`、Streamable HTTP は `aws` に対応する。ファイルのパスはプロジェクトルートからの相対パス。
+
+    | ハーネス        | プロジェクトの設定ファイル                               | `stdio`                                    | Streamable HTTP          | 公式資料                                                              |
+    | ----------- | ------------------------------------------- | ------------------------------------------ | ------------------------ | ----------------------------------------------------------------- |
+    | Claude Code | `.mcp.json` の `mcpServers`                  | `command` と `args`（`"type": "stdio"` は省略可） | `"type": "http"` と `url` | [Claude Code](https://code.claude.com/docs/en/mcp#project-scope)  |
+    | Antigravity | `.agents/mcp_config.json` の `mcpServers`    | `command` と `args`                         | `serverUrl`              | [Google Antigravity](https://antigravity.google/docs/mcp?tab=ide) |
+    | Codex       | `.codex/config.toml` の `[mcp_servers.<名前>]` | `command` と `args`                         | `url`                    | [OpenAI](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)   |
+
 - 気づき・疑問：
   - `mcpServers` という JSON の外枠は演習の `app/mcp_servers.json` と Claude Code の `.mcp.json` で共通している。一方で、リモート接続で `"type"` が要るかどうかや、プロジェクトで共有した `.mcp.json` のサーバーを初めて使う前に承認を求めるセキュリティ設計など、実運用のツールならではの仕組みの違いがあることが分かった。
   - `.mcp.json` では `${VAR}` 形式の環境変数展開もサポートされており、チームで共有するファイルに API キーを直書きせずに済む設計になっている点も実用的だと感じた。
+  - MCP は共通規格であるにもかかわらず、ハーネスによって設定形式や設定ファイルが異なる点が印象に残った。各ハーネスが独自の設計方針で開発されていることが、こうした設定方法の違いにつながっているのではないかと考えた。
