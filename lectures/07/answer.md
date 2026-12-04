@@ -4,20 +4,68 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：`Plan: 36 to add, 0 to change, 0 to destroy.`
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+  # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：`Apply complete! Resources: 36 added, 0 changed, 0 destroyed.`
+- STEP 4 の `cloudfront_distribution_id`：`EL1F026RH1WG5`
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：`HTTP/2 401`
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-12-04T02:51:26.614000+00:00 2026/12/04/[$LATEST]723aff531b874f718bbecb7b9f418f9e Using model: us.amazon.nova-lite-v1:0
+2026-12-04T02:51:28.593000+00:00 2026/12/04/[$LATEST]723aff531b874f718bbecb7b9f418f9e Bedrock response: {"output": {"message": {"content": [{"text": "モデル名は具体的にどのようなモデルについてお尋ねなのか、もう少し情報が必要です。以下にいくつかの例を挙げますので、お探しのモデルがあれば教えてください：\n\n1. **人工知能モデル**:\n   - BERT\n   - GPT-3\n   - Transformer\n   - ResNet (ディープラーニングの画像モデル)\n\n2. **ハードウェアモデル**:\n   - iPhone (例: iPhone 14)\n   - MacBook (例: MacBook Pro 16インチ)\n   - PlayStation (例: PlayStation 5)\n\n3. **車のモデル**:\n   - Toyota Corolla\n   - Tesla Model 3\n   - BMW 3シリーズ\n\n4. **カメラモデル**:\n   - Canon EOS R5\n   - Nikon D850\n   - Sony Alpha a7 III\n\n5. **ロボットモデル**:\n   - Boston Dynamics Spot\n   - iRobot Roomba\n   - DJI RoboMaster\n\n具体的にどの分野のモデルについてお尋ねなのか教えてください。それにより、より正確な情報を提供できます。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 5, "outputTokens": 235, "totalTokens": 240, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-04T02:51:28.614000+00:00 2026/12/04/[$LATEST]723aff531b874f718bbecb7b9f418f9e REPORT RequestId: 425d6762-65eb-4557-b58a-38d6a5e37724      Duration: 3835.01 ms    Billed Duration: 4168 ms  Memory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 332.09 ms
 ```
 
 - 気づき・疑問：
